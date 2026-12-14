@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RepLap</string>
+    <string name="title_activity_main">RepLap</string>
+    <string name="package_name">com.replap.app</string>
+    <string name="custom_url_scheme">com.replap.app</string>
+    <!-- Required for Google Sign-In -->
+    <string name="default_web_client_id">682144985342-q1v1nqdlcmer3agag9s17q15q3p9v463.apps.googleusercontent.com</string>
+</resources>

@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global exercises - read-only for all authenticated users
+    match /exercises/{exerciseId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Admin-only via backend/console
+    }
+
+    // User profile - owner only
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Validate user profile on create/update
+      allow create: if request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.email is string
+        && request.resource.data.username is string;
+    }
+
+    // Workout logs - owner only, append-only pattern
+    match /users/{userId}/workoutLogs/{logId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.exerciseId is string
+        && request.resource.data.completedAt is number;
+      allow update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.exerciseId == resource.data.exerciseId; // Can't change exercise
+      allow delete: if false; // Append-only, no deletions
+    }
+
+    // Exercise stats - owner only
+    match /users/{userId}/exerciseStats/{exerciseId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // AI Tips - owner only
+    match /users/{userId}/aiTips/{tipId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.type in ['progressive_overload', 'form_technique', 'recovery_rest', 'exercise_variety']
+        && request.resource.data.title is string
+        && request.resource.data.summary is string
+        && request.resource.data.priority >= 1
+        && request.resource.data.priority <= 5;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // AI Analysis - owner only
+    match /users/{userId}/aiAnalysis/{analysisId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // User settings (AI schedule, preferences, fitness profile) - owner only
+    match /users/{userId}/settings/{settingId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Workout plans - owner only
+    match /users/{userId}/workoutPlans/{planId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Body scan analyses - owner only
+    match /users/{userId}/bodyScanAnalyses/{analysisId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

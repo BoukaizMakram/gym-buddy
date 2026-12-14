@@ -1,20 +1,17 @@
-import { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.gymbuddy.app',
-  appName: 'Gym Buddy',
+  appId: 'com.replap.app',
+  appName: 'RepLap',
   webDir: 'dist',
-  server: {
-    androidScheme: 'https',
-  },
   plugins: {
-    StatusBar: {
-      style: 'Dark',
-      backgroundColor: '#000000',
+    FirebaseAuthentication: {
+      skipNativeAuth: false,
+      providers: ['google.com', 'apple.com'],
     },
-    Keyboard: {
-      resize: 'body',
-      resizeOnFullScreen: true,
+    LocalNotifications: {
+      smallIcon: 'ic_stat_notification',
+      iconColor: '#000000',
     },
   },
 };

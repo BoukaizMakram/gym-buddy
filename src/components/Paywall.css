@@ -1,0 +1,7 @@
+.paywall-content {
+  --background: var(--bg-primary);
+}
+
+.paywall-content-inner {
+  padding-bottom: 40px;
+}

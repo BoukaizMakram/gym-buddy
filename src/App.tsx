@@ -1,153 +1,196 @@
-import { useEffect } from 'react';
-import { IonApp, IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonSpinner, setupIonicReact } from '@ionic/react';
+import { Redirect, Route } from 'react-router-dom';
+import { IonApp, IonRouterOutlet, IonSpinner, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { Route, Redirect, Switch } from 'react-router-dom';
-import { home, barbell, sparkles, person } from 'ionicons/icons';
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from './lib/firebase';
+import { isFirstWorkout } from './lib/workouts';
+import { hasCompletedFitnessOnboarding } from './lib/fitness-profile';
+import SignUp from './pages/SignUp';
+import EmailSignUp from './pages/EmailSignUp';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import Workout from './pages/Workout';
+import AICoach from './pages/AICoach';
+import Profile from './pages/Profile';
+import AddExercise from './pages/AddExercise';
+import CreateExercise from './pages/CreateExercise';
+import ExerciseDetail from './pages/ExerciseDetail';
+import ExerciseInfo from './pages/ExerciseInfo';
+import FirstExerciseCongrats from './pages/FirstExerciseCongrats';
+import Onboarding from './pages/Onboarding';
+import Preferences from './pages/Preferences';
+import { NavigationProvider } from './lib/navigation-context';
+import { PreferencesProvider } from './lib/preferences-context';
+import { PaywallProvider } from './lib/paywall-context';
+import SplashScreen from './components/SplashScreen';
 
-// Store
-import { useAuthStore, useHasActiveSubscription } from './store/authStore';
+/* Core CSS required for Ionic components to work properly */
+import '@ionic/react/css/core.css';
 
-// Pages
-import HomePage from './pages/HomePage';
-import WorkoutPage from './pages/WorkoutPage';
-import CoachPage from './pages/CoachPage';
-import ProfilePage from './pages/ProfilePage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import PaywallPage from './pages/PaywallPage';
+/* Basic CSS for apps built with Ionic */
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
 
-// Initialize Ionic
+/* Optional CSS utils that can be commented out */
+import '@ionic/react/css/padding.css';
+import '@ionic/react/css/float-elements.css';
+import '@ionic/react/css/text-alignment.css';
+import '@ionic/react/css/text-transformation.css';
+import '@ionic/react/css/flex-utils.css';
+import '@ionic/react/css/display.css';
+
+/* Theme variables */
+import './theme/variables.css';
+
 setupIonicReact({
   mode: 'ios',
+  animated: false, // Disable default Ionic animations
 });
 
-// ============================================
-// PROTECTED TABS COMPONENT
-// ============================================
+// Component to handle auth-based redirect
+const AuthRedirect: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
 
-const ProtectedTabs: React.FC = () => {
-  return (
-    <IonTabs>
-      <IonRouterOutlet>
-        <Route exact path="/tabs/home" component={HomePage} />
-        <Route exact path="/tabs/workout" component={WorkoutPage} />
-        <Route exact path="/tabs/coach" component={CoachPage} />
-        <Route exact path="/tabs/profile" component={ProfilePage} />
-        <Route exact path="/tabs">
-          <Redirect to="/tabs/home" />
-        </Route>
-      </IonRouterOutlet>
-
-      <IonTabBar slot="bottom">
-        <IonTabButton tab="home" href="/tabs/home">
-          <IonIcon icon={home} />
-          <IonLabel>Home</IonLabel>
-        </IonTabButton>
-
-        <IonTabButton tab="workout" href="/tabs/workout">
-          <IonIcon icon={barbell} />
-          <IonLabel>Workout</IonLabel>
-        </IonTabButton>
-
-        <IonTabButton tab="coach" href="/tabs/coach">
-          <IonIcon icon={sparkles} />
-          <IonLabel>Coach</IonLabel>
-        </IonTabButton>
-
-        <IonTabButton tab="profile" href="/tabs/profile">
-          <IonIcon icon={person} />
-          <IonLabel>Profile</IonLabel>
-        </IonTabButton>
-      </IonTabBar>
-    </IonTabs>
-  );
-};
-
-// ============================================
-// AUTH GUARD COMPONENT
-// ============================================
-
-const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuthStore();
-  const hasActiveSubscription = useHasActiveSubscription();
-
-  if (!isAuthenticated) {
-    return <Redirect to="/login" />;
-  }
-
-  if (!hasActiveSubscription) {
-    return <Redirect to="/paywall" />;
-  }
-
-  return <>{children}</>;
-};
-
-// ============================================
-// MAIN APP COMPONENT
-// ============================================
-
-function App() {
-  const { initialize, isLoading } = useAuthStore();
-
-  // Initialize auth on app load
   useEffect(() => {
-    initialize();
-  }, [initialize]);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsAuthenticated(!!user);
+      if (user) {
+        // Check if user has completed fitness profile onboarding
+        const hasCompletedProfile = await hasCompletedFitnessOnboarding(user.uid);
+        // Also check if they have workouts (for backwards compatibility with existing users)
+        const isFirstTime = await isFirstWorkout(user.uid);
+        // User needs onboarding if they haven't completed fitness profile AND have no workouts
+        setNeedsOnboarding(!hasCompletedProfile && isFirstTime);
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
-  // Show loading spinner during initialization
   if (isLoading) {
     return (
-      <IonApp>
-        <div className="flex items-center justify-center min-h-screen bg-white">
-          <IonSpinner name="crescent" />
-        </div>
-      </IonApp>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100vh',
+        backgroundColor: 'var(--bg-primary)',
+      }}>
+        <IonSpinner name="crescent" color="primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to="/signup" />;
+  }
+
+  return <Redirect to={needsOnboarding ? '/onboarding' : '/home'} />;
+};
+
+// Wrapper component to provide user context for paywall
+const AppWithPaywall: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100vh',
+        backgroundColor: 'var(--bg-primary)',
+      }}>
+        <IonSpinner name="crescent" color="primary" />
+      </div>
     );
   }
 
   return (
-    <IonApp>
-      <IonReactRouter>
-        <Switch>
-          {/* Auth Routes */}
-          <Route exact path="/login" component={LoginPage} />
-          <Route exact path="/signup" component={SignupPage} />
-          <Route exact path="/paywall" component={PaywallPage} />
-
-          {/* Protected Tab Routes */}
-          <Route path="/tabs">
-            <AuthGuard>
-              <ProtectedTabs />
-            </AuthGuard>
-          </Route>
-
-          {/* Default Route */}
-          <Route exact path="/">
-            <DefaultRedirect />
-          </Route>
-        </Switch>
-      </IonReactRouter>
-    </IonApp>
+    <PaywallProvider userId={user?.uid}>
+      {children}
+    </PaywallProvider>
   );
-}
+};
 
-// ============================================
-// DEFAULT REDIRECT COMPONENT
-// ============================================
+const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState(true);
 
-const DefaultRedirect: React.FC = () => {
-  const { isAuthenticated } = useAuthStore();
-  const hasActiveSubscription = useHasActiveSubscription();
-
-  if (!isAuthenticated) {
-    return <Redirect to="/login" />;
-  }
-
-  if (!hasActiveSubscription) {
-    return <Redirect to="/paywall" />;
-  }
-
-  return <Redirect to="/tabs/home" />;
+  return (
+    <PreferencesProvider>
+      {showSplash && (
+        <SplashScreen onFinish={() => setShowSplash(false)} />
+      )}
+      <IonApp>
+        <IonReactRouter>
+          <NavigationProvider>
+            <AppWithPaywall>
+              <IonRouterOutlet animation={undefined}>
+                <Route exact path="/signup">
+                  <SignUp />
+                </Route>
+                <Route exact path="/signup/email">
+                  <EmailSignUp />
+                </Route>
+                <Route exact path="/login">
+                  <Login />
+                </Route>
+                <Route exact path="/home">
+                  <Home />
+                </Route>
+                <Route exact path="/workout">
+                  <Workout />
+                </Route>
+                <Route exact path="/ai-coach">
+                  <AICoach />
+                </Route>
+                <Route exact path="/profile">
+                  <Profile />
+                </Route>
+                <Route exact path="/add-exercise">
+                  <AddExercise />
+                </Route>
+                <Route exact path="/create-exercise">
+                  <CreateExercise />
+                </Route>
+                <Route exact path="/exercise/:exerciseId">
+                  <ExerciseDetail />
+                </Route>
+                <Route exact path="/exercise-info/:exerciseId">
+                  <ExerciseInfo />
+                </Route>
+                <Route exact path="/first-exercise-congrats">
+                  <FirstExerciseCongrats />
+                </Route>
+                <Route exact path="/onboarding">
+                  <Onboarding />
+                </Route>
+                <Route exact path="/preferences">
+                  <Preferences />
+                </Route>
+                <Route exact path="/">
+                  <AuthRedirect />
+                </Route>
+              </IonRouterOutlet>
+            </AppWithPaywall>
+          </NavigationProvider>
+        </IonReactRouter>
+      </IonApp>
+    </PreferencesProvider>
+  );
 };
 
 export default App;

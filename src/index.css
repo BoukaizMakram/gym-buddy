@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Modern click fade animation for all interactive elements */
+button,
+a,
+[role="button"],
+[onclick],
+.ion-activatable,
+ion-button,
+ion-item,
+ion-card,
+ion-chip,
+ion-fab-button,
+ion-menu-button,
+ion-back-button,
+ion-tab-button,
+div[style*="cursor: pointer"],
+span[style*="cursor: pointer"] {
+  transition: opacity 0.15s ease-in-out;
+}
+
+button:active,
+a:active,
+[role="button"]:active,
+[onclick]:active,
+.ion-activatable:active,
+ion-button:active,
+ion-item:active,
+ion-card:active,
+ion-chip:active,
+ion-fab-button:active,
+ion-menu-button:active,
+ion-back-button:active,
+ion-tab-button:active,
+div[style*="cursor: pointer"]:active,
+span[style*="cursor: pointer"]:active {
+  opacity: 0.6;
+}

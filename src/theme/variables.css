@@ -1,0 +1,141 @@
+/* For information on how to create your own theme, please refer to:
+http://ionicframework.com/docs/theming/ */
+
+/* Set white background on app */
+ion-app, ion-router-outlet, ion-page {
+  --ion-background-color: #ffffff;
+  background: #ffffff !important;
+}
+
+ion-content {
+  --ion-background-color: #ffffff;
+  --overflow: auto;
+  --keyboard-offset: 0px !important;
+}
+
+/* iOS scroll fix - single unified rule */
+ion-content::part(scroll) {
+  -webkit-overflow-scrolling: touch;
+}
+
+ion-page {
+  overflow: hidden;
+}
+
+/* Simple fade transition for tab navigation */
+ion-router-outlet.nav-forward > .ion-page:not(.ion-page-hidden),
+ion-router-outlet.nav-back > .ion-page:not(.ion-page-hidden) {
+  animation: fadeIn 0.15s ease-out both !important;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Pull-to-refresh customization - proper circle spinner */
+ion-refresher {
+  z-index: 1;
+}
+
+ion-refresher-content {
+  --refresher-spinner-color: #009dff;
+  --refresher-icon-font-size: 24px;
+}
+
+/* Ensure content has safe area padding at top */
+.page-content-wrapper {
+  padding-top: calc(env(safe-area-inset-top) + 20px);
+  padding-top: max(calc(env(safe-area-inset-top) + 20px), 40px);
+  min-height: auto;
+}
+
+/* Fixed header that stays in place during pull-to-refresh */
+.fixed-header {
+  position: sticky;
+  top: 0;
+  background-color: white;
+  z-index: 100;
+}
+
+
+/* Safe area support for mobile devices */
+:root {
+  --safe-area-inset-top: env(safe-area-inset-top);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom);
+  --safe-area-inset-left: env(safe-area-inset-left);
+  --safe-area-inset-right: env(safe-area-inset-right);
+
+  /* Light mode colors (default) */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f7;
+  --bg-tertiary: #e5e5ea;
+  --text-primary: #1c1c1e;
+  --text-secondary: #8e8e93;
+  --text-tertiary: #c7c7cc;
+  --accent-color: #009dff;
+  --accent-light: #e8f4ff;
+  --border-color: #e5e5ea;
+  --card-bg: #f5f5f7;
+  --danger-color: #ff3b30;
+  --success-color: #34c759;
+  --warning-color: #ffd60a;
+}
+
+/* Dark mode colors */
+.dark-mode {
+  --bg-primary: #1c1c1e;
+  --bg-secondary: #2c2c2e;
+  --bg-tertiary: #3a3a3c;
+  --text-primary: #ffffff;
+  --text-secondary: #98989d;
+  --text-tertiary: #636366;
+  --accent-color: #0a84ff;
+  --accent-light: #1c3a52;
+  --border-color: #3a3a3c;
+  --card-bg: #2c2c2e;
+  --danger-color: #ff453a;
+  --success-color: #30d158;
+  --warning-color: #ffd60a;
+}
+
+/* Apply dark mode to Ionic components */
+.dark-mode ion-app,
+.dark-mode ion-router-outlet,
+.dark-mode ion-page {
+  --ion-background-color: var(--bg-primary);
+  background: var(--bg-primary) !important;
+}
+
+.dark-mode ion-content {
+  --ion-background-color: var(--bg-primary);
+  --background: var(--bg-primary);
+}
+
+.dark-mode .page-content-wrapper {
+  background-color: var(--bg-primary);
+}
+
+.dark-mode .fixed-header {
+  background-color: var(--bg-primary);
+}
+
+/* Remove focus outline/border on all interactive elements */
+button:focus,
+button:active,
+a:focus,
+a:active,
+input:focus,
+textarea:focus {
+  outline: none !important;
+  border: none;
+}
+
+/* Allow scrolling to pass through buttons */
+button {
+  touch-action: manipulation;
+}

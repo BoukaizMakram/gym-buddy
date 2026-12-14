@@ -1,0 +1,18 @@
+{
+	"appId": "com.replap.app",
+	"appName": "RepLap",
+	"webDir": "dist",
+	"plugins": {
+		"FirebaseAuthentication": {
+			"skipNativeAuth": false,
+			"providers": [
+				"google.com",
+				"apple.com"
+			]
+		},
+		"LocalNotifications": {
+			"smallIcon": "ic_stat_notification",
+			"iconColor": "#000000"
+		}
+	}
+}
